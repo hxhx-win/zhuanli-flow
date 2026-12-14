@@ -1,6 +1,6 @@
 ---
 name: cn-patent-mainline-analysis
-description: 当用户已有明确技术方向、选定模块、扫描确认方向或 `source-material-roles.json`，需要在已确认方向下整理保护路径候选、技术特征分层、候选发明点用途表和检索输入时使用。不做项目扫描（用 `cn-patent-repo-scout`），不做现有技术检索（用 `cn-patent-prior-art-search`），不起草正式稿（用 `cn-patent-formal-drafting`）。触发词：主线分析、保护路径候选、技术特征分层、候选发明点用途表、检索输入、`mainline-analysis.md`、`evidence-matrix.md`、mainline analysis。
+description: 针对已确定的专利方向、模块或 source-material-roles.json，设计保护路径，分层技术特征，建立证据矩阵和候选发明点。检索前使用。
 ---
 
 # 专利性分析与检索输入整理

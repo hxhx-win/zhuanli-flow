@@ -198,7 +198,7 @@ class ReleaseBuildTests(unittest.TestCase):
             output = Path(raw)
             first = run_python(BUILDER, "--output-dir", str(output))
             self.assertEqual(first.returncode, 0, first.stderr)
-            archive = output / "zhuanli-flow-v2.1.0-full.zip"
+            archive = output / f"zhuanli-flow-v{MANIFEST['version']}-full.zip"
             first_bytes = archive.read_bytes()
             first_hash = hashlib.sha256(first_bytes).hexdigest()
 
@@ -208,7 +208,7 @@ class ReleaseBuildTests(unittest.TestCase):
             checksum = (output / f"{archive.name}.sha256").read_text(encoding="utf-8")
             self.assertEqual(checksum, f"{first_hash}  {archive.name}\n")
 
-            prefix = "zhuanli-flow-2.1.0/"
+            prefix = f"zhuanli-flow-{MANIFEST['version']}/"
             with zipfile.ZipFile(archive) as bundle:
                 names = set(bundle.namelist())
             self.assertIn(prefix + "scripts/install-skills.py", names)
@@ -220,6 +220,7 @@ class ReleaseBuildTests(unittest.TestCase):
             forbidden = ("scripts/dev/", ".git/", "exports/", "grill-me-sessions/", "__pycache__", RECEIPT_NAME)
             for name in names:
                 self.assertFalse(any(part in name for part in forbidden), name)
+                self.assertFalse(name.endswith((".pyc", ".pyo")), name)
 
 
 RECEIPT_NAME = ".zhuanli-flow-install.json"

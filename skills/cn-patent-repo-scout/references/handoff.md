@@ -4,7 +4,7 @@
 
 ## 交接目标
 
-扫描 skill 只准备方向和核心资料，不直接进入后续流程。用户在 S6 必须通过 `AskUserQuestion` 控件二选一：
+扫描 skill 只准备方向和核心资料，不直接进入后续流程。用户在 S6 必须明确二选一：
 
 - `cn-patent-domain-runtime`：启动完整起草编排器（覆盖主线分析、现有技术检索、技术交底、正式稿起草、代理师审稿、DOCX 导出）。
 - 暂停：只保存扫描产物，不创建任何状态文件。
@@ -100,11 +100,9 @@ Top-N 中所有推荐方向都必须生成独立目录：
 
 若用户在 S6 选择 `cn-patent-domain-runtime`：
 
-**重要：选择此选项后，本 skill 不得直接调用 `cn-patent-domain-runtime`。** 必须先输出以下提示并停住，由用户手动 `/compact` 后重新触发编排器：
+用户明确选择进入并确认方向后，向宿主交接方向标识和对应的 `source-material-roles.json` 路径。由宿主加载 `cn-patent-domain-runtime` 并核对文件中的方向与资料。扫描技能自身不创建编排状态。若切换会话，保留上述路径和确认记录供恢复，无需手动压缩。
 
-> 已选择进入完整起草编排器。当前会话上下文已较重，建议先执行 `/compact` 压缩上下文，然后重新调用 `cn-patent-domain-runtime` 继续完整起草。编排器会从 `patent/repo-scout/directions/<direction-slug>/source-material-roles.json` 读取方向和资料，不依赖扫描过程中的对话上下文，所以压缩不会丢失已确认的选择。
-
-用户重新触发编排器后，编排器按以下顺序执行：
+宿主加载编排器后，编排器按以下顺序执行：
 
 1. 询问或确认 `patent-slug`。
 2. 在用户项目根目录下创建 `patent/<patent-slug>/`。
@@ -121,4 +119,4 @@ python3 scripts/new-iteration-state.py --project-root . --output-path patent/<pa
 - 用户在 S6 选择「暂停」。
 - 所有推荐方向置信度均为 low，且用户未确认继续。
 - 用户尚未明确选择下一步。
-- 用户已在 S6 选择「进入编排器」但尚未 `/compact` 并重新触发 `cn-patent-domain-runtime`。本 skill 不得绕过 compact 提示直接初始化状态文件。
+- 尚未核对选中方向与交接文件，或同一项目已有状态待恢复。

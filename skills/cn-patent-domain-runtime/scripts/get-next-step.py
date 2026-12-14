@@ -230,11 +230,17 @@ def derive_current_step(state: dict) -> int:
     return 10  # 全部完成
 
 
+GATE_BY_STEP = {7: "gate-b", 9: "gate-c"}
+
+
 def parse_stage_to_step(stage: str) -> int:
     """把 current_stage 字符串解析成 step 编号;无法解析返回 -1。"""
     if not stage or not isinstance(stage, str):
         return -1
     s = stage.strip().lower()
+    for number, gate in GATE_BY_STEP.items():
+        if s == gate:
+            return number
     # 兼容 'step-0' / 'step-3.review' / 'step-3'
     if s.startswith("step-"):
         rest = s[len("step-"):]
@@ -275,7 +281,7 @@ def regular_route(state: dict) -> dict:
             "reason": "step_3 内部四子阶段已完成,等待 gate_a.status 写入 passed",
         }
 
-    return {"next_action": f"step-{cur}", "step": cur}
+    return {"next_action": GATE_BY_STEP.get(cur, f"step-{cur}"), "step": cur}
 
 
 # ---------- step 6 review_mode 选择阻断 ----------

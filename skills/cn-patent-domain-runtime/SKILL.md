@@ -1,17 +1,25 @@
 ---
 name: cn-patent-domain-runtime
-description: 当用户明确要求生成/起草/写/出中文发明专利、进入完整专利流程，或希望基于既有 `patent/<patent-slug>/state/patent-iteration-state.json` 继续未完成迭代时使用。也可在 `cn-patent-repo-scout` 已确认方向和核心资料后由用户选择进入。本 skill 提供专利领域 Runtime，由宿主 Agent 按确定性状态机调度主线分析、现有技术检索、起草前评审、技术交底、发明人审核、正式稿起草、代理师审稿、DOCX 导出全流程；不直接挑方向（用 `cn-patent-repo-scout`），也不替代单步执行（已有方向只想跑某一步时用对应单 skill：`cn-patent-mainline-analysis` / `cn-patent-prior-art-search` / `cn-patent-formal-drafting` / `cn-patent-attorney-review` / `cn-patent-docx-export`）。触发词：完整专利流程、起草中文发明专利、`patent-iteration-state.json`、专利 Domain Runtime、domain runtime。
+description: 中文发明专利工作流入口。用于从项目扫描专利方向、分析主线、现有技术检索、交底书起草与发明人审核、正式稿、代理师审稿到 DOCX 导出。按请求选择单步技能或完整流程。已有 patent-iteration-state.json 时可恢复进度。
 ---
 
 # 中文发明专利 Domain Runtime
 
 为宿主 Agent 提供完整专利流程的确定性路由、校验和受控状态迁移。Runtime 不直接运行 LLM、创建子 Agent、调用专业工具或代替宿主执行 `must_load`；具体规则见下方 reference + scripts。
 
-## 入口边界
+## 先确定范围
 
-- 不扫描项目；无明确方向先用 `cn-patent-repo-scout`
-- 只做保护路径设计或特征分层用 `cn-patent-mainline-analysis`
-- 已选主线只起草正式稿用 `cn-patent-formal-drafting`
+- 只做单步时，读取同级目录 `../cn-patent-<名称>/SKILL.md`，按该技能的输入条件执行，交付后结束。缺少输入时指出具体缺项，不自动扩展为完整流程。
+- 未选方向先交给 `repo-scout`。已选方向按需使用 `mainline-analysis`、`prior-art-search`、`disclosure-draft`、`disclosure-review`、`formal-drafting`、`attorney-review` 或 `docx-export`。单步导出仍须遵守已有流程的交付授权。
+- 完整起草或续跑才进入下列状态机。脚本路径相对本技能目录解析，项目资料、状态和产物路径相对用户项目根目录解析。
+
+## Codex / GPT-6.3 Astra 长任务
+
+1. 标明本轮目标、阶段和验收产物。有任务列表工具时同步进度。新项目按启动顺序初始化，已有状态禁止覆盖。
+2. 续跑、上下文压缩或外部交接后，先执行 `python scripts/domain-runtime.py status --include-route --state-path "<状态文件>"`。核对项目、当前阶段、已确认决策和产物。若多个项目无法区分，先确认目标。
+3. `ok` 只表示查询是否成功。若 `route.blocking` 为真，列出 `route.missing` 并补齐后重查，禁止执行 `original_route`。若已完成则结束。执行者未知或 `route.skill_available=false` 时报告具体缺项。
+4. 根据 `executor_info.type` 分派。将 `route.skill_path` 交给对应执行者读取，并遵守 `must_load`。只传当前阶段所需路径、已确认事实、输出范围和验收条件。恢复时先核验已有产物，避免重复派单或重复写入。
+5. 等待用户决策期间暂停依赖该答案的步骤。收到答复后复核当前阶段和问题是否仍匹配，再记录决策。不得将历史摘要、默认选项或超时视为确认。
 
 ## 阶段总图
 
@@ -31,9 +39,9 @@ flowchart LR
 
 | 阶段 | 执行者 | 派 subagent |
 |---|---|---|
-| 1/2/3 评审/3 交底/4/6 | 对应子 skill | 是 (N0 纪律) |
+| 1/2/3 评审/3 交底/4/6/8 | 对应子 skill | 是 (N0 纪律) |
 | 3 发明人审核 | `cn-patent-disclosure-review` | 否（主跑型） |
-| 0/Gate A/handoff/分流/5/7/8/9 | 宿主 Agent | 否 |
+| 0/Gate A/handoff/分流/5/7/9 | 宿主 Agent | 否 |
 
 详见 [references/agent-tool-mapping.md](references/agent-tool-mapping.md)。
 
@@ -56,7 +64,7 @@ flowchart LR
 - subagent 返回 / stage 完成后 → 跑 `domain-runtime.py validate --mode exit`；返回 `ok=false` 则必须补派或追问
 - exit 通过后由宿主调用 `domain-runtime.py transition --from-stage S --to-stage T`；禁止宿主直接改 `state.current_stage`
 - Runtime 在锁内复核来源阶段、前置/出口条件和推导目标，并原子写入流程控制字段
-- **不得凭用户原始请求范围（如"只生成交底书"）提前结束循环**：状态机推进由 Runtime 的 `next_action` 决定，返回 `"completed"` 才算终止
+- **仅限已授权的完整流程**，遇到用户要求暂停、等待确认或校验阻塞时保留进度。按 Runtime 的 `next_action` 推进，只有 `completed` 才表示流程完成
 - **按 Runtime 响应的 `executor_info` 决定下一步动作**：`type=main_run_skill` 必须先 Read `must_load` 列表里的文件再继续；`do_not_merge_user_questions=true` 时禁止合并多档 AskUserQuestion
 - **step 0 出口附加**：把 `env-check.json` 的 `warnings` 数组逐条在对话中 echo 给用户（字体缺失、缺工具等），避免下游 docx 阶段才暴露
 - Runtime 只返回任务契约；宿主 Agent 负责加载 Skill、创建子 Agent、执行工具、用户交互和专业结果回写

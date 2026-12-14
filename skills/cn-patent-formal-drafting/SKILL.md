@@ -1,7 +1,6 @@
 ---
 name: cn-patent-formal-drafting
-description: >-
-  当用户已选定专利主线且完成证据收集（明确给出"已确认的主线 / 区别特征 / 支撑证据"，或提供的 `patent-iteration-state.json` 中 `selected_mainline` 字段已填），要求只起草 DOCX-ready 中文专利 Markdown 正式稿（摘要 + 摘要附图 + 权利要求书 + 说明书 + 附图说明 + `figure-manifest.json`）时使用。若用户从零开始（只给原始项目资料、未选主线），替代推荐：`cn-patent-domain-runtime`。不挑主线、不检索、不审稿、不导出 .docx。触发词：`selected_mainline`、权利要求书、说明书、`figure-manifest.json`。
+description: 已选定专利主线并具备区别特征和支撑证据时，起草中文发明专利 Markdown 正式稿，包括权利要求书、说明书、摘要和附图清单 figure-manifest.json。
 ---
 
 # 正式稿起草

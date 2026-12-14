@@ -13,7 +13,19 @@ _A deterministic Agent Skill workflow for drafting, reviewing, and delivering Ch
 
 `ZhuanliFlow` 是一套面向中文发明专利的 Agent Skills。它把方向发现、主线分析、现有技术检索、技术交底、正式稿起草、代理师审稿和 DOCX 交付串成一条有状态的流程。关键节点由 Domain Runtime 校验，宿主 Agent 负责理解资料、调用专业 Skill，并在需要决策时把控制权交还给用户。
 
-当前版本：`2.1.0`
+当前版本：`2.2.0`
+
+### Codex 与 GPT-6.3 Astra
+
+安装完整套件后，可从 `cn-patent-domain-runtime` 进入单步任务或恢复完整流程。无需修改模型配置。用户确认仍逐项生效，扫描交接不再要求手动压缩上下文。
+
+在项目目录中运行以下只读命令，将占位符替换为实际路径。
+
+```shell
+python "<Runtime目录>/scripts/domain-runtime.py" status --include-route --state-path "patent/<slug>/state/patent-iteration-state.json"
+```
+
+返回的 `route` 补充路由原因、缺失产物或技能入口，具体字段按阶段提供。`skill_available` 仅检查入口文件是否存在。省略参数时保持原响应结构。第 7、9 步的 `next_action` 现分别为 `gate-b`、`gate-c`，依赖旧名称的调用方应同步更新。
 
 ## 🎯 为什么使用 ZhuanliFlow
 
@@ -72,8 +84,8 @@ flowchart TB
 从 [GitHub Releases](https://github.com/hxhx-win/zhuanli-flow/releases) 下载同一版本的两个文件：
 
 ```text
-zhuanli-flow-v2.1.0-full.zip
-zhuanli-flow-v2.1.0-full.zip.sha256
+zhuanli-flow-v2.2.0-full.zip
+zhuanli-flow-v2.2.0-full.zip.sha256
 ```
 
 请使用命名的 `full.zip`。GitHub 自动生成的 Source code 压缩包面向贡献者，不是整理后的用户安装包。
@@ -83,19 +95,19 @@ zhuanli-flow-v2.1.0-full.zip.sha256
 PowerShell：
 
 ```powershell
-Get-FileHash .\zhuanli-flow-v2.1.0-full.zip -Algorithm SHA256
-Get-Content .\zhuanli-flow-v2.1.0-full.zip.sha256
+Get-FileHash .\zhuanli-flow-v2.2.0-full.zip -Algorithm SHA256
+Get-Content .\zhuanli-flow-v2.2.0-full.zip.sha256
 ```
 
 Linux 或 macOS：
 
 ```bash
-sha256sum -c zhuanli-flow-v2.1.0-full.zip.sha256
+sha256sum -c zhuanli-flow-v2.2.0-full.zip.sha256
 ```
 
 ### 3. 安装并校验
 
-解压后进入 `zhuanli-flow-2.1.0/`。安装器默认面向 Codex 的 `~/.codex/skills`；第一条命令只预览，第二条才会写入文件：
+解压后进入 `zhuanli-flow-2.2.0/`。安装器默认面向 Codex 的 `~/.codex/skills`；第一条命令只预览，第二条才会写入文件：
 
 ```bash
 python scripts/install-skills.py install

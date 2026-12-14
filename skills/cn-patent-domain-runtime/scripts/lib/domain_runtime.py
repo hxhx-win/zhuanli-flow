@@ -166,10 +166,10 @@ def load_runtime_state(state_path: Path | str) -> tuple[Path, dict[str, Any]]:
     return path, state
 
 
-def status(state_path: Path | str) -> dict[str, Any]:
+def status(state_path: Path | str, *, include_route: bool = False) -> dict[str, Any]:
     path, state = load_runtime_state(state_path)
     route = compute_next_action(state, path)
-    return envelope(
+    payload = envelope(
         "status",
         path,
         ok=True,
@@ -178,6 +178,16 @@ def status(state_path: Path | str) -> dict[str, Any]:
         executor_info=route.get("executor_info"),
         warnings=route.get("warnings", []),
     )
+    if include_route:
+        # 与 next_action 共用一次路由计算，避免恢复时读取两个不同的状态快照。
+        details = {k: v for k, v in route.items() if k not in payload}
+        executor = (route.get("executor_info") or {}).get("executor", "")
+        if executor.startswith("cn-patent-"):
+            entry = SCRIPTS_ROOT.parent.parent / executor / "SKILL.md"
+            details["skill_path"] = str(entry)
+            details["skill_available"] = entry.is_file()
+        payload["route"] = details
+    return payload
 
 
 def validate(state_path: Path | str, stage: str, mode: str) -> tuple[dict[str, Any], int]:

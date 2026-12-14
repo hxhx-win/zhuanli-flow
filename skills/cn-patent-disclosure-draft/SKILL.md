@@ -1,6 +1,6 @@
 ---
 name: cn-patent-disclosure-draft
-description: 当用户已完成 cn-patent-mainline-analysis 与 cn-patent-prior-art-search，需要在进入正式稿起草前做起草前评审、生成技术版交底书时使用。承载编排器 step 3 的两个子阶段：评审 + 技术交底书。用户分流决策与 Gate A 段（起草前决策 + 确认）由编排器执行。不挑主线、不重做检索、不起草权要。触发词：起草前评审、技术交底书、disclosure draft、pre-draft review。
+description: 主线分析和现有技术检索完成后，执行起草前评审或编写技术交底书。区分评审与交底书生成两个阶段，发明人审核另用 disclosure-review。
 ---
 
 # 起草前评审与技术交底书 skill
@@ -103,8 +103,8 @@ patent_root: <patent root 绝对路径>
 
 ## 跨平台 fallback
 
-Agent tool / 子 agent 机制是 Claude Code 特性。在 Cursor / Codex 等环境无子 agent 工具时：
+完整流程遵守 Runtime 的 N0 分派要求。仅在单步执行且宿主无子 agent 工具时使用以下方式。
 
 - 评审：主 agent 自行加载 `references/review-protocol.md`，按其指导直读 4 份输入、直写 pre-draft-review.md
-- 技术交底书：主 agent 自行加载 `references/drafting-discipline.md` + `assets/disclosure-template.md`，按其指导直读 4 份输入、直写 disclosure-draft.md；起草完成后用户手动 `/compact`
-- verbatim 回查原始资料：主 agent 自行 Read 单文件 + 立即丢弃中间态（用户手动 `/compact`）
+- 技术交底书：主 agent 自行加载 `references/drafting-discipline.md` + `assets/disclosure-template.md`，按其指导直读 4 份输入、直写 disclosure-draft.md；起草完成后记录产物路径和待确认项
+- verbatim 回查原始资料：主 agent 自行 Read 单文件 + 仅保留证据定位和核对结果

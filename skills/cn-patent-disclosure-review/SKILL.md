@@ -1,6 +1,6 @@
 ---
 name: cn-patent-disclosure-review
-description: 当用户已有技术版交底书初稿（通常由 `cn-patent-disclosure-draft` 产出），需要引导发明人在终稿决策前逐阶段审核并反馈实质性偏差（组件遗漏、因果链不成立、解决思路工程不可行等）时使用。仅做发明人审核与反馈收集，不重做评审、不改写交底书；累积反馈触发整体修订时由编排器派回 `cn-patent-disclosure-draft` 重写。触发词：发明人审核、交底书审核、inventor review、disclosure review、step-3.inventor-review。
+description: 引导发明人分三阶段审核已有技术交底书，记录偏差、反馈和回退决定。用于 step-3.inventor-review，不直接改稿。
 ---
 
 # 发明人交底初稿审核 skill
@@ -52,4 +52,4 @@ description: 当用户已有技术版交底书初稿（通常由 `cn-patent-disc
 
 ## 跨平台 fallback
 
-主跑型 skill，不派 subagent，所有交互通过主 agent 的 AskUserQuestion 完成；Claude Code / Cursor / Codex 行为一致。
+主跑型 skill，不派 subagent，由主 agent 逐段提问。Codex 可用 request_user_input_async 或等价工具，无控件时逐段在对话中提问。每轮等到用户实际回复后再记录并进入下一段。

@@ -1,6 +1,6 @@
 ---
 name: cn-patent-prior-art-search
-description: 当用户已有已确认技术方向下的保护路径候选和候选发明点，要求做现有技术检索、提取检索后真正可主张发明点、找出最接近现有技术、提取区别特征时使用。覆盖中文专利（CNIPA）、Google Patents、研究文献的联网检索与可追溯结果记录。不挑方向（用 `cn-patent-repo-scout` / `cn-patent-mainline-analysis`）、不起草正式稿（用 `cn-patent-formal-drafting`）。触发词：现有技术检索、专利检索、CNIPA 检索、Google Patents、最接近现有技术、区别特征提取、可主张发明点、`prior-art-search-report.md`、prior art search。
+description: 针对候选保护路径和发明点检索专利、论文等现有技术，识别最接近现有技术、区别特征和可主张发明点。用于专利查新和创造性初筛。
 ---
 
 # 现有技术检索与创造性筛选

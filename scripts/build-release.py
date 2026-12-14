@@ -37,6 +37,8 @@ def add_tree(files: list[Path], root: Path) -> None:
     for path in root.rglob("*"):
         if is_link_like(path):
             raise RuntimeError(f"发行内容不能包含链接或 reparse point: {path}")
+        if "__pycache__" in path.relative_to(root).parts or path.suffix in {".pyc", ".pyo"}:
+            continue
         if path.is_file():
             files.append(path)
 

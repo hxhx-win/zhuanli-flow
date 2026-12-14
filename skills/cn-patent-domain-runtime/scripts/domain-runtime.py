@@ -29,6 +29,7 @@ def build_parser() -> argparse.ArgumentParser:
     status_parser = subparsers.add_parser("status", help="查询当前状态和下一动作")
     status_parser.add_argument("--state-path", required=True)
     status_parser.add_argument("--format", choices=["json", "pretty"], default="json")
+    status_parser.add_argument("--include-route", action="store_true", help="附带恢复所需的路由细节和技能入口")
 
     validate_parser = subparsers.add_parser("validate", help="校验阶段入口或出口")
     validate_parser.add_argument("--state-path", required=True)
@@ -78,7 +79,7 @@ def main(argv: list[str] | None = None) -> int:
         state_path = args.state_path
         output_format = args.format
         if command == "status":
-            payload = status(state_path)
+            payload = status(state_path, include_route=args.include_route)
             exit_code = 0
         elif command == "validate":
             payload, exit_code = validate(state_path, args.stage, args.mode)

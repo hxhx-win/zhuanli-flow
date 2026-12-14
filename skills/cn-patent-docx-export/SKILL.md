@@ -1,6 +1,6 @@
 ---
 name: cn-patent-docx-export
-description: 当用户已有中文发明专利 Markdown 正式稿（通常由 `cn-patent-formal-drafting` 产出），要求导出为可编辑 `.docx` 文档时使用。覆盖导出前附图资产准备、按国家知识产权局四类表格对齐单文件预提交稿、页眉页脚、模块页码重启、段落格式、权利要求编号、LaTeX 公式转 Word `m:oMath` 公式对象、按 `figure-manifest.json` 嵌入已生成附图，并可后置导出官方模块分片稿。仅做版式与结构转换，不修改技术方案或权利要求实质内容。触发词：导出 docx、专利 Word、CNIPA 模板、官方模块分片稿、`figure-manifest.json`、`--split-output-dir`、docx export。
+description: 将已有中文发明专利 Markdown 正式稿导出为可编辑的 Word 文档（.docx）。用于专利 DOCX 导出和排版检查。
 ---
 
 # 中文专利草稿 DOCX 导出

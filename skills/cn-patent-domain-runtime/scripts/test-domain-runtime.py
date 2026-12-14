@@ -85,6 +85,61 @@ class DomainRuntimeTests(unittest.TestCase):
         self.assertEqual(result["next_action"], "step-0")
         self.assertEqual(result["executor_info"]["executor"], "orchestrator")
 
+    def test_resume_cli_resolves_installed_skill_without_writing(self) -> None:
+        self.state["current_stage"] = "step-1"
+        self._write(self.state)
+        before = self.state_path.read_bytes()
+        run = subprocess.run(
+            [sys.executable, "-B", str(SCRIPTS_ROOT / "domain-runtime.py"),
+             "status", "--include-route", "--state-path", str(self.state_path)],
+            check=True, capture_output=True, encoding="utf-8", cwd=self.root,
+        )
+        result = json.loads(run.stdout)
+        self.assertEqual(result["next_action"], "step-1")
+        entry = Path(result["route"]["skill_path"])
+        self.assertEqual(entry, SCRIPTS_ROOT.parent.parent / "cn-patent-mainline-analysis" / "SKILL.md")
+        self.assertTrue(result["route"]["skill_available"])
+        self.assertEqual(self.state_path.read_bytes(), before)
+
+    def test_resume_keeps_blockers_and_original_route(self) -> None:
+        self.state.update(current_stage="step-2", mainline_analysis_path="a.md",
+                          feature_layers=["a"], invention_points=["b"])
+        self._write(self.state)
+        result = status(self.state_path, include_route=True)
+        self.assertEqual(result["next_action"], "missing_prior_deliverables")
+        self.assertTrue(result["route"]["blocking"])
+        self.assertTrue(result["route"]["missing"])
+        self.assertEqual(result["route"]["original_route"]["next_action"], "step-2")
+        self.assertNotIn("skill_path", result["route"])
+
+    def test_resume_resolves_gate_executors(self) -> None:
+        from paths import DELIVERABLES_BY_STEP
+        for paths in DELIVERABLES_BY_STEP.values():
+            for relative in paths:
+                file = self.root / relative
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.touch()
+        self.state.update(mainline_analysis_path="a.md", feature_layers=["a"],
+                          invention_points=["b"], claimable_invention_points=["b"],
+                          closest_prior_art=["c"], distinguishing_features=["d"],
+                          prior_art_search={"status": "completed", "report_path": "report.md"},
+                          gate_a={"status": "passed"}, current_draft_path="draft.md",
+                          figure_manifest_path="fig.json",
+                          review_feedback={"latest_review_notes_path": "review.md"})
+        for number, gate in [(7, "gate-b"), (9, "gate-c")]:
+            with self.subTest(gate=gate):
+                self.state["current_stage"] = f"step-{number}"
+                self._write(self.state)
+                result = status(self.state_path, include_route=True)
+                self.assertEqual(result["next_action"], gate)
+                self.assertEqual(result["executor_info"], lookup(gate))
+                self.assertEqual(result["route"]["step"], number)
+                self.state["current_stage"] = gate
+                self._write(self.state)
+                self.assertEqual(status(self.state_path)["next_action"], gate)
+            self.state["gate_b"] = {"status": "passed"}
+            self.state["review_feedback"]["latest_revised_draft_path"] = "revised.md"
+
     def test_validate_matches_precondition_truth_source(self) -> None:
         result, exit_code = validate(self.state_path, "step-0", "exit")
         expected = check_stage("step-0", "exit", self.state, patent_root_from_state_path(self.state_path))
